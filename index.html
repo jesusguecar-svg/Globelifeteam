@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0A2540">
+<title>Globe Life · Family Heritage — Team Briefing</title>
+<style>
+  :root {
+    --navy: #0A2540;
+    --navy-2: #143a63;
+    --accent: #00D4B2;
+    --accent-dark: #00b89a;
+    --white: #FFFFFF;
+    --ink: #0A2540;
+    --muted: #5b708a;
+    --line: #dde5ee;
+    --error: #e5484d;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body { height: 100%; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--navy);
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- HEADER ---------- */
+  header {
+    background: linear-gradient(160deg, var(--navy) 0%, var(--navy-2) 100%);
+    color: var(--white);
+    padding: max(env(safe-area-inset-top), 14px) 22px 20px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.85);
+    margin-bottom: 10px;
+  }
+  .brand .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+  }
+  header h1 {
+    font-size: clamp(22px, 6vw, 28px);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+  header h1 span { color: var(--accent); }
+  header p {
+    margin-top: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.75);
+  }
+
+  /* ---------- CARD ---------- */
+  main {
+    flex: 1;
+    background: var(--white);
+    border-radius: 24px 24px 0 0;
+    margin-top: -6px;
+    padding: 26px 22px calc(env(safe-area-inset-bottom) + 16px);
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 -8px 30px rgba(0,0,0,0.25);
+  }
+
+  .field { margin-bottom: 16px; }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .field input {
+    width: 100%;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--ink);
+    padding: 14px 16px;
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    background: #f7fafc;
+    outline: none;
+    transition: border-color .15s, background .15s;
+    appearance: none;
+  }
+  .field input:focus {
+    border-color: var(--accent);
+    background: var(--white);
+  }
+  .field input.invalid { border-color: var(--error); }
+  .field input::placeholder { color: #a5b4c4; font-weight: 500; }
+
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+  }
+
+  .submit-btn {
+    width: 100%;
+    margin-top: 4px;
+    padding: 17px;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: var(--navy);
+    background: var(--accent);
+    border-radius: 16px;
+    box-shadow: 0 6px 18px rgba(0,212,178,0.35);
+    transition: transform .1s, background .15s;
+  }
+  .submit-btn:active { transform: scale(0.97); background: var(--accent-dark); }
+
+  .trust {
+    margin-top: 14px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .trust svg { vertical-align: -2px; margin-right: 4px; }
+
+  /* ---------- SUCCESS OVERLAY ---------- */
+  .success {
+    position: fixed;
+    inset: 0;
+    background: var(--navy);
+    color: var(--white);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 32px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .3s ease;
+    z-index: 50;
+  }
+  .success.show { opacity: 1; pointer-events: auto; }
+  .checkmark {
+    width: 92px; height: 92px;
+    border-radius: 50%;
+    background: rgba(0,212,178,0.12);
+    border: 3px solid var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 24px;
+  }
+  .success.show .checkmark { animation: pop .45s cubic-bezier(.2,1.6,.4,1); }
+  @keyframes pop {
+    0% { transform: scale(0.4); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .checkmark svg { width: 46px; height: 46px; }
+  .success h2 {
+    font-size: 30px;
+    font-weight: 800;
+    margin-bottom: 12px;
+    color: var(--accent);
+  }
+  .success p {
+    font-size: 17px;
+    line-height: 1.55;
+    max-width: 320px;
+    color: rgba(255,255,255,0.88);
+    font-weight: 500;
+  }
+  .reset-btn {
+    margin-top: 36px;
+    padding: 13px 30px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.65);
+    background: transparent;
+    border: 1.5px solid rgba(255,255,255,0.25);
+    border-radius: 12px;
+    transition: color .15s, border-color .15s;
+  }
+  .reset-btn:active { color: var(--white); border-color: var(--accent); }
+
+  /* ---------- HIDDEN ADMIN EXPORT ---------- */
+  .admin-zone {
+    height: 34px;
+    flex-shrink: 0;
+    background: var(--white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .admin-zone span {
+    font-size: 10px;
+    color: #c4cfdb;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--navy);
+    color: var(--white);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 12px 22px;
+    border-radius: 999px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s, transform .25s;
+    z-index: 100;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (min-width: 560px) {
+    body { align-items: center; justify-content: center; background: #061a30; }
+    .shell {
+      width: 420px;
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+      display: flex;
+      flex-direction: column;
+    }
+    header { border-radius: 28px 28px 0 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <header>
+    <div class="brand"><span class="dot"></span>Globe Life &middot; Family Heritage Division</div>
+    <h1>Your Career Deserves a <span>Bigger League.</span></h1>
+    <p>Drop your info for a quick 10-minute briefing — no pressure, just opportunity.</p>
+  </header>
+
+  <main>
+    <form id="leadForm" novalidate>
+      <div class="field">
+        <label for="name">Full Name</label>
+        <input type="text" id="name" placeholder="Alex Rodriguez" autocomplete="off" enterkeyhint="next" required>
+      </div>
+      <div class="field">
+        <label for="phone">Phone Number</label>
+        <input type="tel" id="phone" placeholder="(555) 123-4567" autocomplete="off" inputmode="tel" enterkeyhint="next" maxlength="14" required>
+      </div>
+      <div class="field">
+        <label for="occupation">Current Occupation / Background</label>
+        <input type="text" id="occupation" placeholder="Sales, Teacher, Military, Student..." autocomplete="off" enterkeyhint="done" required>
+      </div>
+      <button type="submit" class="submit-btn" id="submitBtn">Secure My 10-Min Briefing &nbsp;&rarr;</button>
+      <div class="trust">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M12 2L4 5.5V11c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5.5L12 2z" fill="#5b708a"/></svg>
+        Your info stays private with our local team.
+      </div>
+    </form>
+  </main>
+
+  <!-- Invisible admin zone: LONG-PRESS 2 seconds to export leads as CSV -->
+  <div class="admin-zone" id="adminZone">
+    <span>GLOBE LIFE &middot; FAMILY HERITAGE</span>
+  </div>
+</div>
+
+<!-- SUCCESS SCREEN -->
+<div class="success" id="successScreen" role="alert">
+  <div class="checkmark">
+    <svg viewBox="0 0 24 24" fill="none">
+      <path d="M5 13l4.5 4.5L19 7" stroke="#00D4B2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+  <h2>Awesome!</h2>
+  <p>Your spot is locked in. Enjoy the game, and look out for a text from our team on <strong>Monday morning!</strong></p>
+  <button class="reset-btn" id="resetBtn">Next Guest &nbsp;&#8635;</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'gl_fh_leads';
+  var ADMIN_PIN = '2540'; // <-- change this PIN if you like (asked on export)
+
+  var form = document.getElementById('leadForm');
+  var nameEl = document.getElementById('name');
+  var phoneEl = document.getElementById('phone');
+  var occEl = document.getElementById('occupation');
+  var successScreen = document.getElementById('successScreen');
+  var resetBtn = document.getElementById('resetBtn');
+  var adminZone = document.getElementById('adminZone');
+  var toastEl = document.getElementById('toast');
+
+  /* ---------- Phone auto-formatting: (555) 123-4567 ---------- */
+  phoneEl.addEventListener('input', function () {
+    var digits = phoneEl.value.replace(/\D/g, '').slice(0, 10);
+    var out = '';
+    if (digits.length > 0) out = '(' + digits.slice(0, 3);
+    if (digits.length >= 4) out += ') ' + digits.slice(3, 6);
+    if (digits.length >= 7) out += '-' + digits.slice(6, 10);
+    phoneEl.value = out;
+  });
+
+  /* ---------- Storage helpers ---------- */
+  function getLeads() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+    catch (e) { return []; }
+  }
+  function saveLead(lead) {
+    var leads = getLeads();
+    leads.push(lead);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(leads));
+  }
+
+  /* ---------- Validation ---------- */
+  function validate() {
+    var ok = true;
+    [nameEl, occEl].forEach(function (el) {
+      el.classList.toggle('invalid', !el.value.trim());
+      if (!el.value.trim()) ok = false;
+    });
+    var digits = phoneEl.value.replace(/\D/g, '');
+    phoneEl.classList.toggle('invalid', digits.length !== 10);
+    if (digits.length !== 10) ok = false;
+    return ok;
+  }
+  [nameEl, phoneEl, occEl].forEach(function (el) {
+    el.addEventListener('input', function () { el.classList.remove('invalid'); });
+  });
+
+  /* ---------- Submit ---------- */
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!validate()) return;
+
+    saveLead({
+      name: nameEl.value.trim(),
+      phone: phoneEl.value.trim(),
+      occupation: occEl.value.trim(),
+      timestamp: new Date().toISOString()
+    });
+
+    document.activeElement && document.activeElement.blur();
+    successScreen.classList.add('show');
+  });
+
+  /* ---------- Reset for the next prospect ---------- */
+  resetBtn.addEventListener('click', function () {
+    form.reset();
+    [nameEl, phoneEl, occEl].forEach(function (el) { el.classList.remove('invalid'); });
+    successScreen.classList.remove('show');
+    window.scrollTo(0, 0);
+  });
+
+  /* ---------- Toast ---------- */
+  var toastTimer;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2200);
+  }
+
+  /* ---------- Hidden CSV export: long-press footer 2s + PIN ---------- */
+  function csvEscape(v) {
+    v = String(v == null ? '' : v);
+    return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  }
+
+  function exportCSV() {
+    var pin = window.prompt('Team PIN:');
+    if (pin !== ADMIN_PIN) {
+      if (pin !== null) toast('Incorrect PIN');
+      return;
+    }
+    var leads = getLeads();
+    if (!leads.length) { toast('No leads captured yet'); return; }
+
+    var rows = [['Full Name', 'Phone', 'Occupation', 'Captured At']];
+    leads.forEach(function (l) {
+      rows.push([l.name, l.phone, l.occupation, new Date(l.timestamp).toLocaleString()]);
+    });
+    var csv = rows.map(function (r) { return r.map(csvEscape).join(','); }).join('\r\n');
+
+    var blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    var d = new Date();
+    a.href = url;
+    a.download = 'globe-life-leads-' + d.toISOString().slice(0, 10) + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    toast(leads.length + ' lead' + (leads.length === 1 ? '' : 's') + ' exported');
+  }
+
+  var pressTimer;
+  function startPress(e) {
+    e.preventDefault();
+    pressTimer = setTimeout(exportCSV, 2000); // hold for 2 seconds
+  }
+  function cancelPress() { clearTimeout(pressTimer); }
+
+  adminZone.addEventListener('touchstart', startPress, { passive: false });
+  adminZone.addEventListener('touchend', cancelPress);
+  adminZone.addEventListener('touchmove', cancelPress);
+  adminZone.addEventListener('mousedown', startPress);
+  adminZone.addEventListener('mouseup', cancelPress);
+  adminZone.addEventListener('mouseleave', cancelPress);
+  adminZone.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+})();
+</script>
+</body>
+</html>
