@@ -313,6 +313,7 @@
 
   var STORAGE_KEY = 'gl_fh_leads';
   var ADMIN_PIN = '2540'; // <-- change this PIN if you like (asked on export)
+  var EMAIL_TO = 'protect@jesusguerra.us'; // each lead is emailed here via FormSubmit
 
   var form = document.getElementById('leadForm');
   var nameEl = document.getElementById('name');
@@ -360,17 +361,36 @@
     el.addEventListener('input', function () { el.classList.remove('invalid'); });
   });
 
+  /* ---------- Email relay (fire-and-forget; localStorage is the backup) ---------- */
+  function emailLead(lead) {
+    try {
+      fetch('https://formsubmit.co/ajax/' + EMAIL_TO, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          _subject: 'New Globe Life lead: ' + lead.name,
+          'Full Name': lead.name,
+          'Phone': lead.phone,
+          'Occupation': lead.occupation,
+          'Captured At': new Date(lead.timestamp).toLocaleString()
+        })
+      }).catch(function () { /* offline or blocked: lead is still in localStorage */ });
+    } catch (e) { /* lead is still in localStorage */ }
+  }
+
   /* ---------- Submit ---------- */
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     if (!validate()) return;
 
-    saveLead({
+    var lead = {
       name: nameEl.value.trim(),
       phone: phoneEl.value.trim(),
       occupation: occEl.value.trim(),
       timestamp: new Date().toISOString()
-    });
+    };
+    saveLead(lead);
+    emailLead(lead);
 
     document.activeElement && document.activeElement.blur();
     successScreen.classList.add('show');
